@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IRIS AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Road+Rage&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--c:#00E5FF;--c2:#00BFFF;--b:#176BFF;--r:#FF304F;--bg:#030914;--g:rgba(0,229,255,.06);--ln:rgba(0,229,255,.3)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:#e8fbff;font-family:"Road Rage","Impact","Trebuchet MS",sans-serif;letter-spacing:.04em;overflow:hidden}
+button,input,select{font-family:inherit;letter-spacing:inherit}
+body{background:radial-gradient(ellipse at 50% 35%,#07213a 0,#030914 65%)}
+#app{height:100%;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ln);background:var(--g);backdrop-filter:blur(10px)}
+.logo{font-weight:700;letter-spacing:.2em;color:var(--c);text-shadow:0 0 12px var(--c)}
+.sp{flex:1}.dot{width:9px;height:9px;border-radius:50%;background:#456}.dot.on{background:var(--c);box-shadow:0 0 8px var(--c)}.dot.mic{background:var(--r);box-shadow:0 0 8px var(--r)}
+.ib{background:none;border:1px solid var(--ln);color:var(--c);border-radius:8px;width:36px;height:36px;font-size:17px;cursor:pointer}
+#stat{font-size:12px;color:#8fd9e8}
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:14px}
+.view.on{display:flex}
+#home{align-items:center;justify-content:space-between;padding:0}
+#orb{width:100%;flex:1;min-height:0;display:block}
+#msg{font-size:15px;color:var(--c);min-height:22px;text-align:center;padding:0 12px}
+#heard{font-size:13px;color:#9fc;min-height:18px;text-align:center;padding:0 12px}
+#wave{width:min(320px,80%);height:40px}
+.bar{display:flex;gap:8px;width:100%;padding:10px 12px;align-items:center}
+.bar input{flex:1;background:var(--g);border:1px solid var(--ln);border-radius:22px;padding:11px 16px;color:#fff;font-size:15px;outline:none}
+.bar input:focus{border-color:var(--c);box-shadow:0 0 10px rgba(0,229,255,.3)}
+#mic{width:64px;height:64px;border-radius:50%;border:2px solid var(--c);background:radial-gradient(circle,rgba(0,229,255,.25),rgba(0,229,255,.04));color:var(--c);font-size:26px;cursor:pointer;box-shadow:0 0 18px rgba(0,229,255,.4)}
+#mic.on{border-color:var(--r);color:var(--r);box-shadow:0 0 22px var(--r);animation:pl 1s infinite}
+@keyframes pl{50%{transform:scale(1.08)}}
+.send{background:var(--c);color:#031;border:0;border-radius:22px;padding:11px 16px;font-weight:700;cursor:pointer}
+.mb{display:flex;flex-direction:column;align-items:center;width:100%}
+nav{position:fixed;top:0;bottom:0;left:0;width:230px;background:rgba(3,12,26,.96);border-right:1px solid var(--ln);transform:translateX(-100%);transition:.25s;z-index:20;padding:60px 12px;display:flex;flex-direction:column;gap:6px}
+nav.on{transform:none}
+nav button{background:none;border:1px solid transparent;color:#cfeff7;text-align:left;padding:12px;border-radius:8px;font-size:15px;cursor:pointer}
+nav button.a,nav button:hover{border-color:var(--ln);background:var(--g);color:var(--c)}
+.m{max-width:86%;padding:10px 14px;border-radius:14px;margin:6px 0;border:1px solid var(--ln);background:var(--g);font-size:15px;line-height:1.45;white-space:pre-wrap}
+.m.u{align-self:flex-end;background:rgba(23,107,255,.18)}
+.m small{display:block;color:#7ab;font-size:11px;margin-top:4px}
+.m button{background:none;border:0;color:var(--c);cursor:pointer;font-size:13px}
+.card{border:1px solid var(--ln);background:var(--g);backdrop-filter:blur(10px);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h3{color:var(--c);font-size:15px;margin-bottom:10px;letter-spacing:.05em}
+label{display:block;font-size:12px;color:#8fd9e8;margin:10px 0 4px}
+.card input[type=text],.card input[type=password],.card select{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--ln);border-radius:8px;padding:10px;color:#fff;font-size:14px}
+.card input[type=range]{width:100%;accent-color:var(--c)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}
+.btn{background:transparent;border:1px solid var(--c);color:var(--c);border-radius:8px;padding:9px 14px;margin:10px 8px 0 0;cursor:pointer;font-size:13px}
+.btn.p{background:var(--c);color:#031;font-weight:700}
+.st{font-size:12px;margin-top:8px;color:#9bd}.st.e{color:var(--r)}.st.k{color:var(--c)}
+.h{border-bottom:1px solid rgba(0,229,255,.15);padding:8px 0;font-size:13px;color:#bde}
+.h b{color:var(--c)}
+#intro{position:fixed;inset:0;background:#000;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s}
+#intro .p{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c);animation:pp 3.6s forwards}
+#intro .rg{position:absolute;border:2px solid var(--c);border-radius:50%;width:10px;height:10px;opacity:0;box-shadow:0 0 20px var(--c);animation:rg 3.6s forwards}
+#intro .rg.b{border-color:var(--b);animation-delay:.2s;border-style:dashed}
+#intro .i{position:absolute;font-size:96px;color:var(--c);text-shadow:0 0 30px var(--c);opacity:0;animation:ii 3.6s forwards;font-weight:300}
+#intro .t{position:absolute;top:62%;text-align:center;opacity:0;animation:tt 3.6s forwards}
+#intro .t b{display:block;font-size:34px;letter-spacing:.4em;color:#fff;text-shadow:0 0 18px var(--c)}#intro .t span{font-size:11px;letter-spacing:.3em;color:var(--c)}
+@keyframes pp{0%{opacity:0}10%{opacity:1;transform:scale(1)}25%{transform:scale(0);opacity:0}}
+@keyframes rg{20%{opacity:1;width:10px;height:10px}50%{opacity:1;width:240px;height:240px;transform:rotate(180deg)}100%{opacity:.5;width:260px;height:260px;transform:rotate(360deg)}}
+@keyframes ii{45%{opacity:0}60%{opacity:1;transform:scale(1)}78%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(2.2)}}
+@keyframes tt{0%,70%{opacity:0;transform:translateY(10px)}85%,100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important}}
+</style></head><body>
+<div id="intro"><div class="p"></div><div class="rg"></div><div class="rg b"></div><div class="i">i</div><div class="t"><b>IRIS AI</b><span>YOUR INTELLIGENCE. YOUR COMMAND.</span></div></div>
+<nav id="nav"></nav>
+<div id="app">
+<header><button class="ib" id="menu" aria-label="Menu">☰</button><span class="logo">IRIS AI</span><span id="stat" hidden></span><span class="sp"></span><span class="dot" id="net" title="Connection"></span><span class="dot" id="micdot" title="Microphone"></span><button class="ib" onclick="go('settings')" aria-label="Settings">⚙</button><button class="ib" onclick="go('about')" aria-label="Profile">◉</button></header>
+<main>
+<section class="view on" id="home"><canvas id="orb"></canvas><div class="mb"><div id="msg">Ready for your command.</div><div id="heard"></div><canvas id="wave" width="320" height="40"></canvas>
+<div class="bar"><input id="txt" placeholder="Type a command…" autocomplete="off"><button class="send" id="send">Send</button></div>
+<button id="mic" aria-label="Microphone">🎙</button><div style="height:10px"></div></div></section>
+<section class="view" id="chat"><div style="display:flex;gap:8px;margin-bottom:8px"><button class="btn" onclick="newChat()">+ New conversation</button><button class="btn" onclick="stopAll()">■ Stop speaking</button></div><div id="log" style="display:flex;flex-direction:column"></div></section>
+<section class="view" id="history"><h3 style="color:var(--c);margin-bottom:10px">Activity history</h3><div id="acts"></div></section>
+<section class="view" id="settings">
+<div class="card" id="c-ai"><h3>AI configuration</h3><label>Gemini API key</label><input type="password" id="gKey" placeholder="AIza…"><label>Model</label><select id="gModel"><option>gemini-2.5-flash</option><option>gemini-2.5-pro</option><option>gemini-2.5-flash-lite</option><option>gemini-2.0-flash</option></select><label>Or type a model name</label><input type="text" id="gModelC" placeholder="optional custom model"><button class="btn" id="tG">Test connection</button><button class="btn p" onclick="save()">Save</button><div class="st" id="sG">Not tested</div></div>
+<div class="card" id="c-voice"><h3>Voice configuration</h3><label>ElevenLabs API key</label><input type="password" id="eKey"><label>Voice ID (any)</label><input type="text" id="voiceId" placeholder="e.g. EXAVITQu4vr4xnSDxMaL"><button class="btn" id="lv">Load my voices</button><select id="vsel" style="margin-top:8px;display:none"></select>
+<label>Stability <span id="v1"></span></label><input type="range" id="stab" min="0" max="1" step=".05"><label>Similarity boost <span id="v2"></span></label><input type="range" id="sim" min="0" max="1" step=".05"><label>Style <span id="v3"></span></label><input type="range" id="style" min="0" max="1" step=".05"><label>Speed <span id="v4"></span></label><input type="range" id="speed" min=".7" max="1.2" step=".05">
+<button class="btn" id="tV">Test voice</button><button class="btn p" onclick="save()">Save</button><div class="st" id="sV"></div></div>
+<div class="card" id="c-wake"><h3>Wake-up</h3><label>Wake phrase</label><input type="text" id="phrase"><div class="row">Wake word detection<input type="checkbox" id="wake"></div><div class="row">Clap detection<input type="checkbox" id="clap"></div><label>Clap sensitivity (lower = more sensitive) <span id="v5"></span></label><input type="range" id="th" min=".05" max=".6" step=".01"><div class="row">Continuous conversation<input type="checkbox" id="cont"></div>
+<div class="st">Wake word and clap only work while this app is open on screen. Phones do not allow browsers or WebView to listen in the background.</div><button class="btn p" onclick="save()">Save</button></div>
+<div class="card" id="c-look"><h3>Appearance</h3><label>Cyan intensity</label><input type="range" id="ci" min=".4" max="1.5" step=".05"><label>Aurora blue intensity</label><input type="range" id="bi" min=".4" max="1.5" step=".05"><label>Red accent intensity</label><input type="range" id="ri" min="0" max="1.5" step=".05"><label>Orb speed</label><input type="range" id="os" min=".4" max="2.5" step=".05"><div class="row">Interface sounds<input type="checkbox" id="sfx"></div><div class="row">Startup animation<input type="checkbox" id="anim"></div><button class="btn p" onclick="save()">Save</button></div>
+<div class="card" id="c-priv"><h3>Privacy</h3><div class="st" id="micst">Microphone: off</div><div class="st">API keys are stored only on this device (localStorage) and sent only to Google and ElevenLabs. Anyone with access to this device can read them.</div><button class="btn" onclick="clearHist()">Clear conversation history</button><button class="btn" onclick="clearKeys()">Remove API keys</button></div>
+</section>
+<section class="view" id="about"><div class="card"><h3>About IRIS</h3><p style="line-height:1.6;font-size:14px">IRIS AI — your intelligence, your command.<br>Brain: Google Gemini. Voice: ElevenLabs. Tools: time, calculator, weather, web search, notes, open website.<br>Speech recognition uses your browser's built-in engine (Chrome / Android WebView recommended).</p></div></section>
+</main></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const D={gKey:'',gModel:'gemini-2.5-flash',gModelC:'',eKey:'',voiceId:'',stab:.5,sim:.75,style:0,speed:1,phrase:'hey iris',wake:false,clap:false,th:.25,cont:false,ci:1,bi:1,ri:1,os:1,sfx:true,anim:true};
+let S=Object.assign({},D,JSON.parse(localStorage.getItem('iris_s')||'{}'));
+let hist=JSON.parse(localStorage.getItem('iris_h')||'[]'),acts=JSON.parse(localStorage.getItem('iris_a')||'[]'),notes=JSON.parse(localStorage.getItem('iris_n')||'[]');
+let ctxMsgs=[],state='idle',level=0,busy=false;
+const ST={idle:'Ready for your command.',listening:"I'm listening...",thinking:'Processing your request...',speaking:'Speaking...',wake:'Online.',error:'Something went wrong.'};
+function setState(s,t){state=s;$('#msg').textContent=t||ST[s];$('#stat').textContent=s==='idle'?'Ready':s}
+function logAct(t){acts.unshift({t:Date.now(),a:t});acts=acts.slice(0,60);localStorage.setItem('iris_a',JSON.stringify(acts))}
+// ---------- nav ----------
+const pages=[['home','Home'],['chat','Conversations'],['history','Activity History'],['settings','Voice Settings','c-voice'],['settings','API Configuration','c-ai'],['settings','Appearance','c-look'],['about','About IRIS']];
+$('#nav').innerHTML=pages.map((p,i)=>`<button data-i="${i}">${p[1]}</button>`).join('');
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=pages[b.dataset.i];go(p[0]);if(p[2])setTimeout(()=>document.getElementById(p[2]).scrollIntoView({behavior:'smooth'}),50);$('#nav').classList.remove('on')};
+$('#menu').onclick=()=>$('#nav').classList.toggle('on');
+function go(v){$$('.view').forEach(x=>x.classList.toggle('on',x.id===v));$('#nav').classList.remove('on');if(v==='history')$('#acts').innerHTML=acts.length?acts.map(a=>`<div class="h"><b>${new Date(a.t).toLocaleString()}</b><br>${esc(a.a)}</div>`).join(''):'<div class="st">No activity yet. Ask IRIS something.</div>';if(v==='chat')renderLog()}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+// ---------- settings ----------
+const F=['gKey','gModel','gModelC','eKey','voiceId','stab','sim','style','speed','phrase','th','ci','bi','ri','os'],C=['wake','clap','cont','sfx','anim'];
+function fill(){F.forEach(k=>$('#'+k).value=S[k]);C.forEach(k=>$('#'+k).checked=S[k]);['stab','sim','style','speed','th'].forEach((k,i)=>$('#v'+(k==='th'?5:i+1)).textContent=S[k])}
+function save(){F.forEach(k=>{const v=$('#'+k).value;S[k]=typeof D[k]==='number'?parseFloat(v):v.trim()});C.forEach(k=>S[k]=$('#'+k).checked);localStorage.setItem('iris_s',JSON.stringify(S));fill();applyLook();setWake();setClap();toast('Settings saved')}
+['stab','sim','style','speed','th'].forEach((k,i)=>$('#'+k).oninput=e=>$('#v'+(k==='th'?5:i+1)).textContent=e.target.value);
+function toast(t){setState(state,t);setTimeout(()=>setState(state),1800)}
+function clearHist(){hist=[];ctxMsgs=[];localStorage.removeItem('iris_h');renderLog();toast('History cleared')}
+function clearKeys(){S.gKey=S.eKey='';localStorage.setItem('iris_s',JSON.stringify(S));fill();toast('Keys removed')}
+// ---------- sounds ----------
+let AC;function actx(){return AC||(AC=new(window.AudioContext||window.webkitAudioContext)())}
+function beep(f=880){if(!S.sfx)return;try{const a=actx(),o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.18);o.stop(a.currentTime+.2)}catch(e){}}
+// ---------- Orb ----------
+const cv=$('#orb'),R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.z=11;
+const G=new THREE.Group();sc.add(G);const rings=[];
+const col={c:new THREE.Color('#00E5FF'),b:new THREE.Color('#176BFF'),r:new THREE.Color('#FF304F')};
+const mat=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false});
+const outer=new THREE.Mesh(new THREE.TorusGeometry(2.7,.012,6,160),mat(col.c,.7)),inner=new THREE.Mesh(new THREE.TorusGeometry(1.05,.035,8,90),mat(col.c,.9));
+const ticks=new THREE.Group(),segs=new THREE.Group();
+for(let i=0;i<60;i++){const a=i/60*Math.PI*2,m=new THREE.Mesh(new THREE.BoxGeometry(.03,i%5?.1:.2,.01),mat(col.c,i%5?.45:.8));m.position.set(Math.cos(a)*2.4,Math.sin(a)*2.4,0);m.rotation.z=a-Math.PI/2;ticks.add(m)}
+for(let i=0;i<10;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(1.7,.1,6,12,.45),mat(col.c,.85));m.rotation.z=i*Math.PI*2/10;segs.add(m)}
+const tick=new THREE.Mesh(new THREE.TorusGeometry(2.05,.035,6,24,.6),mat(col.r,.0));
+const core=new THREE.Mesh(new THREE.CircleGeometry(.5,3),mat(col.c,.95)),halo=new THREE.Mesh(new THREE.CircleGeometry(1.4,64),mat(col.c,.12));
+const shell=halo,pts=new THREE.Group();
+[outer,inner,ticks,segs,tick,halo].forEach(o=>G.add(o));
+
+function resize(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);
+function applyLook(){col.c.set('#00E5FF').multiplyScalar(S.ci);col.b.set('#176BFF').multiplyScalar(S.bi)}
+let flash=0,tt=0;
+const wc=$('#wave'),wx=wc.getContext('2d');
+function loop(t){requestAnimationFrame(loop);const k=S.os,s=state;tt+=.016*k;
+ let sp=.15,pulse=1,rc=col.c,rd=0,ts=1;
+ if(s==='listening'){sp=.5;pulse=1+level*.6+Math.sin(tt*6)*.04;ts=1+level*.3}
+ else if(s==='thinking'){sp=2.2;rc=col.b;pulse=1+Math.sin(tt*10)*.05}
+ else if(s==='speaking'){sp=.7;pulse=1+level*.9;ts=1+level*.4}
+ else if(s==='wake'){sp=1.5;pulse=1.3;rc=col.c}
+ else if(s==='error'){rd=1}
+ outer.rotation.z-=.002*sp;ticks.rotation.z+=.004*sp;segs.rotation.z-=.008*sp;inner.rotation.z+=.012*sp;
+ const cc=rd?col.r:rc;segs.children.forEach((m,i)=>m.material.color.copy(rd?col.r:(s==='thinking'||i%2?col.b:col.c)));outer.material.color.copy(cc);inner.material.color.copy(cc);
+ tick.material.opacity=Math.min(1,.5*S.ri+rd*.5)*(.5+.5*Math.abs(Math.sin(tt*2)));tick.rotation.z-=.015*sp;
+ core.scale.setScalar(pulse*(.9+.1*Math.sin(tt*2.5)));core.rotation.z+=.01*sp;core.material.color.copy(cc);halo.scale.setScalar(pulse*1.1);halo.material.opacity=.12+level*.3;halo.material.color.copy(cc);
+ G.scale.setScalar(ts*(1+Math.sin(tt)*.01));G.rotation.y=Math.sin(tt*.3)*.2;G.rotation.x=Math.cos(tt*.25)*.1;
+ R.render(sc,cam);
+ // waveform
+ wx.clearRect(0,0,320,40);if(s==='listening'||s==='speaking'){wx.fillStyle='#00E5FF';for(let i=0;i<40;i++){const h=3+(level*34)*Math.abs(Math.sin(i*.6+tt*8))+Math.random()*3;wx.fillRect(i*8,20-h/2,4,h)}}
+ if(state!=='listening'&&state!=='speaking')level*=.9}
+// ---------- Gemini ----------
+const model=()=>S.gModelC||S.gModel;
+async function gem(body){if(!S.gKey)throw new Error('Add your Gemini API key in Settings.');const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000);
+ try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model()}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':S.gKey},body:JSON.stringify(body),signal:ac.signal});
+  const j=await r.json();if(!r.ok){if(r.status===429)throw new Error('Rate limit reached. Wait a moment and try again.');throw new Error(j.error?.message||('Gemini error '+r.status))}return j}
+ catch(e){if(e.name==='AbortError')throw new Error('Gemini took too long to respond.');throw e}finally{clearTimeout(to)}}
+const SYS="You are IRIS, a friendly, concise voice assistant. Reply in the same language the user speaks (Hindi/Hinglish/English). Keep answers short and natural for speech, no markdown. Use tools when needed. Never claim an action succeeded unless the tool result says so. If you cannot do something, say so briefly.";
+const TOOLS=[{functionDeclarations:[
+{name:'open_website',description:'Open a website in the browser',parameters:{type:'OBJECT',properties:{url:{type:'STRING',description:'full URL or site name like youtube'}},required:['url']}},
+{name:'get_time',description:'Get current date and time'},
+{name:'calculate',description:'Evaluate a math expression',parameters:{type:'OBJECT',properties:{expression:{type:'STRING'}},required:['expression']}},
+{name:'get_weather',description:'Current weather for a city',parameters:{type:'OBJECT',properties:{city:{type:'STRING'}},required:['city']}},
+{name:'search_web',description:'Search the web
