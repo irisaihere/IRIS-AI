@@ -1,0 +1,9 @@
+{
+  "appId": "com.iris.ai",
+  "appName": "IRIS AI",
+  "webDir": "www",
+  "backgroundColor": "#030914",
+  "android": {
+    "allowMixedContent": false
+  }
+}
