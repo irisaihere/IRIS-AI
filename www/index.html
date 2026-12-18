@@ -3,7 +3,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>IRIS AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Road+Rage&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
+<script>setTimeout(function(){if(!window.__ok){var i=document.getElementById('intro');if(i){i.style.opacity=0;setTimeout(function(){i.remove()},300)}document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:40%;left:0;right:0;text-align:center;color:#00E5FF;padding:20px;font-size:18px">3D engine did not load. Check internet and reopen the app.</div>')}},7000)</script>
 <style>
 :root{--c:#00E5FF;--c2:#00BFFF;--b:#176BFF;--r:#FF304F;--bg:#030914;--g:rgba(0,229,255,.06);--ln:rgba(0,229,255,.3)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
@@ -156,8 +158,4 @@ async function gem(body){if(!S.gKey)throw new Error('Add your Gemini API key in 
  catch(e){if(e.name==='AbortError')throw new Error('Gemini took too long to respond.');throw e}finally{clearTimeout(to)}}
 const SYS="You are IRIS, a friendly, concise voice assistant. Reply in the same language the user speaks (Hindi/Hinglish/English). Keep answers short and natural for speech, no markdown. Use tools when needed. Never claim an action succeeded unless the tool result says so. If you cannot do something, say so briefly.";
 const TOOLS=[{functionDeclarations:[
-{name:'open_website',description:'Open a website in the browser',parameters:{type:'OBJECT',properties:{url:{type:'STRING',description:'full URL or site name like youtube'}},required:['url']}},
-{name:'get_time',description:'Get current date and time'},
-{name:'calculate',description:'Evaluate a math expression',parameters:{type:'OBJECT',properties:{expression:{type:'STRING'}},required:['expression']}},
-{name:'get_weather',description:'Current weather for a city',parameters:{type:'OBJECT',properties:{city:{type:'STRING'}},required:['city']}},
-{name:'search_web',description:'Search the web
+{name:'open_website',description:'Open a website in the browser',parameters:{type:'OBJECT',properties:{url:{type:'S
